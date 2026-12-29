@@ -20,7 +20,7 @@ services:
       TRUST_PROXY: "false"
       ANYCAST_HWACCEL: auto
       ANYCAST_BACKUP_KEEP: "7"
-      # Optional VPN for provider traffic (docs/vpn.md): http://gluetun:8888 once the Gluetun app
+      # Optional VPN for provider traffic (docs/vpn.md): http://172.17.0.1:8888 once the Gluetun app
       # (casaos/gluetun.yml) runs. Empty = direct.
       PROVIDER_PROXY: ""
       DATA_DIR: /data
@@ -60,7 +60,7 @@ services:
             en_us: Daily backups to keep in /data/backups (0 = off)
         - container: PROVIDER_PROXY
           description:
-            en_us: "Optional: send provider traffic through a VPN proxy, e.g. http://gluetun:8888 (empty = direct)"
+            en_us: "Optional: send provider traffic through a VPN proxy, e.g. http://172.17.0.1:8888 (empty = direct)"
       ports:
         - container: "8787"
           description:

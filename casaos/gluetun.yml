@@ -1,7 +1,9 @@
 # Gluetun VPN for AnyCast's provider traffic (docs/vpn.md). Paste into CasaOS > App Store >
 # Custom Install > Import, after AnyCast is installed. Fill in the two values marked FILL IN.
-# It joins AnyCast's network as "gluetun"; then set PROVIDER_PROXY=http://gluetun:8888 in AnyCast.
-# Nothing here is reachable from your LAN: the proxy port is only open inside that network.
+# CasaOS runs AnyCast on Docker's default "bridge" network, where container names don't resolve, so
+# the proxy is published on the Docker bridge address 172.17.0.1 only (not reachable from your LAN).
+# Then set PROVIDER_PROXY=http://172.17.0.1:8888 in AnyCast. Check the address with
+# `ip -4 addr show docker0` on the server.
 name: gluetun
 services:
   gluetun:
@@ -29,10 +31,11 @@ services:
       - type: bind
         source: /DATA/AppData/gluetun
         target: /gluetun
-    networks:
-      anycast:
-        aliases:
-          - gluetun
+    ports:
+      - target: 8888
+        published: "8888"
+        host_ip: 172.17.0.1
+        protocol: tcp
     x-casaos:
       envs:
         - container: WIREGUARD_PRIVATE_KEY
@@ -44,11 +47,6 @@ services:
         - container: SERVER_COUNTRIES
           description:
             en_us: VPN server countries, comma separated
-networks:
-  # AnyCast's own network (CasaOS app "anycast"). Check with: docker network ls | grep anycast
-  anycast:
-    name: anycast_default
-    external: true
 x-casaos:
   main: gluetun
   architectures:

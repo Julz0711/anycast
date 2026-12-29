@@ -22,17 +22,19 @@ The private key goes only into the server's settings, never into a chat.
 
 ## CasaOS app (Custom Install)
 
-1. On the server: `sudo mkdir -p /DATA/AppData/gluetun` and check that AnyCast's network exists:
-   `docker network ls | grep anycast` should list `anycast_default`. (If it has another name,
-   use that in step 2 under `networks: anycast: name:`.)
+1. On the server: `sudo mkdir -p /DATA/AppData/gluetun`, and check the Docker bridge address with
+   `ip -4 addr show docker0` (usually `172.17.0.1`). CasaOS runs AnyCast on Docker's default
+   `bridge` network, where container names like `gluetun` don't resolve, so AnyCast reaches the
+   proxy at that address. It is not reachable from your LAN.
 2. CasaOS > App Store > **Custom Install** > Import, paste [`casaos/gluetun.yml`](../casaos/gluetun.yml),
-   fill in `WIREGUARD_PRIVATE_KEY` and `WIREGUARD_ADDRESSES`, and install.
-3. Check the VPN: `docker logs gluetun 2>&1 | grep -i "public ip"` should show a Surfshark address
+   fill in `WIREGUARD_PRIVATE_KEY` and `WIREGUARD_ADDRESSES` (and change `172.17.0.1` if your
+   address differs), and install.
+3. Check the VPN: `sudo docker logs gluetun 2>&1 | grep -i "public ip"` should show a Surfshark address
    in the country you picked.
 4. Open AnyCast's **Settings** in CasaOS, set the environment variable
-   `PROVIDER_PROXY` = `http://gluetun:8888`, and save. (Add it if your AnyCast was installed before
+   `PROVIDER_PROXY` = `http://172.17.0.1:8888`, and save. (Add it if your AnyCast was installed before
    this variable existed.)
-5. In the server log (`docker logs anycast`) you should see
+5. In the server log (`sudo docker logs anycast`) you should see
    `provider traffic goes through PROVIDER_PROXY`. Play a channel to check.
 
 To turn it off again: empty `PROVIDER_PROXY` in AnyCast's settings and save. You can then stop or
