@@ -1,3 +1,4 @@
+import { providerFetch } from '../net/proxy';
 import { Readable } from 'node:stream';
 import type { z } from 'zod';
 import { jsonListItems } from './jsonstream';
@@ -37,7 +38,7 @@ export class XtreamClient {
   ) {
     this.timeoutMs = opts.timeoutMs ?? 60_000;
     this.retries = opts.retries ?? 2;
-    this.fetchFn = opts.fetch ?? fetch;
+    this.fetchFn = opts.fetch ?? providerFetch;
   }
 
   private apiUrl(params: Record<string, string>): string {

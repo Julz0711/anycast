@@ -155,6 +155,11 @@ alone for 15 minutes.
 The GPU drivers add about 50 MB to the image. To build without them:
 `docker compose build --build-arg HWACCEL_DRIVERS=0`.
 
+## 6. Optional: Provider traffic through a VPN
+
+To send only the provider's streams, guide and catalog through Surfshark (or another VPN), see
+[vpn.md](vpn.md). AnyCast's address, Tailscale and Nginx Proxy Manager stay as they are.
+
 ## CasaOS app install
 
 Here CasaOS manages AnyCast like any other app (Settings/Edit screen included). GitHub builds the

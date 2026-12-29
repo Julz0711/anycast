@@ -1,0 +1,68 @@
+# Gluetun VPN for AnyCast's provider traffic (docs/vpn.md). Paste into CasaOS > App Store >
+# Custom Install > Import, after AnyCast is installed. Fill in the two values marked FILL IN.
+# It joins AnyCast's network as "gluetun"; then set PROVIDER_PROXY=http://gluetun:8888 in AnyCast.
+# Nothing here is reachable from your LAN: the proxy port is only open inside that network.
+name: gluetun
+services:
+  gluetun:
+    image: qmcgaw/gluetun:v3
+    container_name: gluetun
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: surfshark
+      VPN_TYPE: wireguard
+      # FILL IN: Surfshark > VPN > Manual setup > Desktop or mobile > WireGuard > "I don't have a
+      # keypair" > Generate. The private key goes here, never into chat.
+      WIREGUARD_PRIVATE_KEY: ""
+      # FILL IN: the IPv4 "Address" from a Surfshark WireGuard config file (download one for any
+      # location), e.g. 10.14.0.2/16. It is the same for every server.
+      WIREGUARD_ADDRESSES: ""
+      SERVER_COUNTRIES: Netherlands
+      HTTPPROXY: "on"
+      HTTPPROXY_STEALTH: "on"
+      TZ: Europe/Berlin
+    volumes:
+      - type: bind
+        source: /DATA/AppData/gluetun
+        target: /gluetun
+    networks:
+      anycast:
+        aliases:
+          - gluetun
+    x-casaos:
+      envs:
+        - container: WIREGUARD_PRIVATE_KEY
+          description:
+            en_us: Surfshark WireGuard private key (Manual setup > WireGuard)
+        - container: WIREGUARD_ADDRESSES
+          description:
+            en_us: The Address line of a Surfshark WireGuard config, e.g. 10.14.0.2/16
+        - container: SERVER_COUNTRIES
+          description:
+            en_us: VPN server countries, comma separated
+networks:
+  # AnyCast's own network (CasaOS app "anycast"). Check with: docker network ls | grep anycast
+  anycast:
+    name: anycast_default
+    external: true
+x-casaos:
+  main: gluetun
+  architectures:
+    - amd64
+    - arm64
+  author: qdm12
+  developer: qdm12
+  category: Network
+  title:
+    en_us: Gluetun (VPN for AnyCast)
+  tagline:
+    en_us: Sends AnyCast's provider traffic through your VPN
+  description:
+    en_us: WireGuard/OpenVPN client with a built-in HTTP proxy. AnyCast uses it for provider requests when PROVIDER_PROXY is set.
+  screenshot_link: []
+  tips: {}
+  index: /

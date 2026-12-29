@@ -1,4 +1,5 @@
 /** ffprobe each upstream stream once and cache the result in SQLite. */
+import { ffmpegEnv } from '../net/proxy';
 import { spawn } from 'node:child_process';
 import type { Db } from '../db';
 
@@ -94,7 +95,7 @@ export function runFfprobe(url: string, timeoutMs = 15_000): Promise<ProbeResult
       '-analyzeduration', '3000000', '-probesize', '2000000', '-rw_timeout', String(timeoutMs * 1000),
       '-user_agent', 'AnyCast/0.1', url,
     ];
-    const proc = spawn('ffprobe', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const proc = spawn('ffprobe', args, { stdio: ['ignore', 'pipe', 'pipe'], env: ffmpegEnv() });
     let out = '';
     let err = '';
     const timer = setTimeout(() => proc.kill('SIGKILL'), timeoutMs);

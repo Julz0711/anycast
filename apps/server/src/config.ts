@@ -1,5 +1,6 @@
 import type { HwAccelSetting } from '@anycast/shared';
 import { config as loadDotenv } from 'dotenv';
+import { proxyFromEnv } from './net/proxy';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,6 +71,8 @@ export interface Config {
   opensubtitles?: { apiKey: string; username: string | null; password: string | null } | null;
   /** Bundesliga fixtures from OpenLigaDB name "BL" guide entries (FOOTBALL_FIXTURES=off turns it off); off when missing */
   footballFixtures?: boolean;
+  /** HTTP proxy for provider traffic only (PROVIDER_PROXY, e.g. a Gluetun VPN container); null = direct */
+  providerProxy?: string | null;
 }
 
 const num = (v: string | undefined): number | null => {
@@ -149,6 +152,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): Config {
       ? { apiKey: env.OPENSUBTITLES_API_KEY.trim(), username: env.OPENSUBTITLES_USERNAME?.trim() || null, password: env.OPENSUBTITLES_PASSWORD?.trim() || null }
       : null,
     footballFixtures: !/^(0|false|no|off)$/i.test(env.FOOTBALL_FIXTURES?.trim() ?? ''),
+    providerProxy: proxyFromEnv(env),
     logLevel: env.LOG_LEVEL?.trim() || 'info',
     trustProxy: trustProxyFromEnv(env.TRUST_PROXY),
     passwordFromInternet: /^(1|true|yes|on)$/i.test(env.ANYCAST_PASSWORD_OUTSIDE?.trim() ?? ''),

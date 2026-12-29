@@ -1,6 +1,7 @@
 /** `pnpm run doctor -- [--samples N] [--json] [--no-streams]` */
 import { spawnSync } from 'node:child_process';
 import { loadEnvFiles, xtreamFromEnv } from '../config';
+import { proxyFromEnv, providerProxyLabel, setProviderProxy } from '../net/proxy';
 import { createRedactor } from '../redact';
 import { DoctorAuthError, formatReport, parseArgs, runDoctor } from './report';
 
@@ -11,6 +12,13 @@ async function main(): Promise<number> {
     console.error('Set XTREAM_URL, XTREAM_USERNAME and XTREAM_PASSWORD in your .env first.');
     return 1;
   }
+  try {
+    setProviderProxy(proxyFromEnv(process.env));
+  } catch (err) {
+    console.error((err as Error).message);
+    return 1;
+  }
+  if (providerProxyLabel()) console.error(`Using the provider proxy ${providerProxyLabel()}`);
   const redact = createRedactor(creds);
   const args = parseArgs(process.argv.slice(2));
   if (args.streams && spawnSync('ffprobe', ['-version'], { stdio: 'ignore' }).error) {

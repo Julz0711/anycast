@@ -29,6 +29,7 @@ working directory and from the repo root.
 | `WEB_DIST` | The built web app. Defaults to `apps/web/dist` if that folder exists. Any unknown non-API path gets `index.html`. |
 | `TRUST_PROXY` | `true` (or `1`) behind one reverse proxy that sets `X-Forwarded-*` (e.g. Nginx Proxy Manager); a number for that many proxies in a row, or the proxies' addresses/CIDRs. Only the nearest proxies are trusted, so a client can't fake its address. |
 | `ANYCAST_PASSWORD_OUTSIDE` | Default off: a password signs in only from private, Tailscale and loopback addresses; from the internet a device signs in with a code a signed-in device approves. `true` allows passwords from anywhere. See docs/internet.md. |
+| `PROVIDER_PROXY` | Optional HTTP proxy for provider traffic only (API, guide, streams via fetch and FFmpeg, provider artwork), e.g. a Gluetun VPN container: `http://gluetun:8888`. Everything else stays direct. If the proxy is down, provider requests fail rather than go around it. See docs/vpn.md. |
 | `LOG_LEVEL` | Pino level (`info` by default). |
 
 ## Run

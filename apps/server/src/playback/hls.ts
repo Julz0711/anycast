@@ -20,6 +20,7 @@
  * before writing a segment is started again on libx264, the session stays on libx264, and the
  * encoder is reported as failed (software for every new session for a while).
  */
+import { ffmpegEnv } from '../net/proxy';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, stat, unlink } from 'node:fs/promises';
@@ -133,7 +134,7 @@ abstract class Session {
 }
 
 function spawnFfmpeg(args: string[], onError: (msg: string) => void, stdin?: Readable): ChildProcess {
-  const proc = spawn('ffmpeg', args, { stdio: [stdin ? 'pipe' : 'ignore', 'ignore', 'pipe'] });
+  const proc = spawn('ffmpeg', args, { stdio: [stdin ? 'pipe' : 'ignore', 'ignore', 'pipe'], env: ffmpegEnv() });
   let err = '';
   proc.stderr?.on('data', (d: Buffer) => {
     if (err.length < 4000) err += d;

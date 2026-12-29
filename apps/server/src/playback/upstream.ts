@@ -1,3 +1,4 @@
+import { providerFetch } from '../net/proxy';
 import type { GapCause } from '@anycast/shared';
 /** Counts provider connections. Leases with the same key share one connection slot. */
 
@@ -73,7 +74,7 @@ export async function openUpstream(url: string, signal: AbortSignal, headers: Re
   for (let attempt = 0; ; attempt++) {
     let res: Response;
     try {
-      res = await fetch(url, { headers: { 'user-agent': 'AnyCast/0.1', ...headers }, signal, redirect: 'follow' });
+      res = await providerFetch(url, { headers: { 'user-agent': 'AnyCast/0.1', ...headers }, signal, redirect: 'follow' });
     } catch {
       throw new UpstreamError(502, 'The provider stream could not be reached');
     }

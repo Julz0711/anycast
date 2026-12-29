@@ -1,5 +1,6 @@
 import { buildApp } from './app';
 import { configFromEnv, loadEnvFiles } from './config';
+import { providerProxyLabel, setProviderProxy } from './net/proxy';
 
 loadEnvFiles();
 let config;
@@ -10,7 +11,9 @@ try {
   process.exit(1);
 }
 
+setProviderProxy(config.providerProxy ?? null);
 const { app, services } = await buildApp(config);
+if (config.providerProxy) app.log.info({ proxy: providerProxyLabel() }, 'provider traffic goes through PROVIDER_PROXY');
 // check the hardware encoders once now, so the first conversion does not wait for it
 void services.playback.hw.check().then((s) => app.log.info({ videoEncoder: s.active, setting: s.setting }, 'video encoder'));
 // the scheduler waits while no provider is set; a login saved in the app starts a sync itself
