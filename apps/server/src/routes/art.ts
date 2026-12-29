@@ -1,3 +1,4 @@
+import { providerFetch } from '../net/proxy';
 import type { FastifyInstance } from 'fastify';
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
@@ -125,7 +126,7 @@ export function artRoutes(app: FastifyInstance, s: Services, cache = new ArtCach
 
     let res: Response;
     try {
-      res = await fetch(url, { signal: AbortSignal.timeout(10_000), headers: { 'user-agent': 'AnyCast/0.1' } });
+      res = await providerFetch(url, { signal: AbortSignal.timeout(10_000), headers: { 'user-agent': 'AnyCast/0.1' } });
     } catch {
       return reply.code(502).send({ error: 'upstream', message: 'Artwork could not be loaded' });
     }

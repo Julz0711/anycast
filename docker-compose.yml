@@ -7,6 +7,11 @@ services:
     environment:
       DATA_DIR: /data
       BUFFER_DIR: /buffer
+    # Only with the optional VPN (COMPOSE_PROFILES=vpn in .env): wait until the VPN is up.
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        required: false
     ports:
       - "8787:8787"
     volumes:
@@ -42,9 +47,34 @@ services:
     #           count: 1
     #           capabilities: [gpu, video]
 
+  # Optional VPN for provider traffic only (docs/vpn.md). Off unless .env has COMPOSE_PROFILES=vpn
+  # and PROVIDER_PROXY=http://gluetun:8888. AnyCast's own port, Tailscale and Nginx Proxy Manager
+  # stay as they are; only streams, guide and catalog requests to the provider use the VPN.
+  gluetun:
+    image: qmcgaw/gluetun:v3
+    profiles: [vpn]
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER:-surfshark}
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: ${VPN_WIREGUARD_PRIVATE_KEY:-}
+      WIREGUARD_ADDRESSES: ${VPN_WIREGUARD_ADDRESSES:-}
+      SERVER_COUNTRIES: ${VPN_COUNTRIES:-Netherlands}
+      # AnyCast talks to the provider through this proxy (port 8888, only inside Docker)
+      HTTPPROXY: "on"
+      HTTPPROXY_STEALTH: "on"
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - gluetun-data:/gluetun
+
 volumes:
   anycast-data:
   anycast-buffer:
+  gluetun-data:
 
 # Makes CasaOS show AnyCast as an app (name, icon, Open button) instead of a bare container.
 # Plain Docker ignores it. CasaOS reads this file from disk, so after a change `docker compose up -d`
