@@ -23,16 +23,16 @@ The private key goes only into the server's settings, never into a chat.
 ## CasaOS app (Custom Install)
 
 1. On the server: `sudo mkdir -p /DATA/AppData/gluetun` and check that AnyCast's network exists:
-   `docker network ls | grep anycast` should list `anycast_default`. (If it has another name,
+   `sudo docker network ls | grep anycast` should list `anycast_default`. (If it has another name,
    use that in step 2 under `networks: anycast: name:`.)
 2. CasaOS > App Store > **Custom Install** > Import, paste [`casaos/gluetun.yml`](../casaos/gluetun.yml),
    fill in `WIREGUARD_PRIVATE_KEY` and `WIREGUARD_ADDRESSES`, and install.
-3. Check the VPN: `docker logs gluetun 2>&1 | grep -i "public ip"` should show a Surfshark address
+3. Check the VPN: `sudo docker logs gluetun 2>&1 | grep -i "public ip"` should show a Surfshark address
    in the country you picked.
 4. Open AnyCast's **Settings** in CasaOS, set the environment variable
    `PROVIDER_PROXY` = `http://gluetun:8888`, and save. (Add it if your AnyCast was installed before
    this variable existed.)
-5. In the server log (`docker logs anycast`) you should see
+5. In the server log (`sudo docker logs anycast`) you should see
    `provider traffic goes through PROVIDER_PROXY`. Play a channel to check.
 
 To turn it off again: empty `PROVIDER_PROXY` in AnyCast's settings and save. You can then stop or
